@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Daily Pulse</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%2309090b'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='3.2' d='M22.5 8.2C14.5 5.2 6.8 10.6 6.8 18.5C6.8 25.8 12.8 30.2 20.2 29.5C24.2 29.1 27.4 26.8 29.2 23.6'/%3E%3Cpath stroke-width='1.2' stroke-dasharray='1.8 2.8' opacity='0.7' d='M20.5 10.2C14.5 8 9.2 12.2 9.2 18.5C9.2 24.2 14 27.6 19.8 27'/%3E%3Cpath stroke-width='2' d='M29.2 23.6L31.5 21.2L30.2 19.2'/%3E%3Cpath fill='%23ffffff' stroke='none' d='M20.5 5.2L27.5 6.8L25.2 11.8L20.8 9.8Z'/%3E%3Cpath stroke-width='1.3' d='M27.2 7.2L30.5 5.8M29.2 6.4L31.2 7.8'/%3E%3Ccircle cx='23.8' cy='7.6' r='0.9' fill='%2309090b' stroke='none'/%3E%3Cpath stroke-width='1.8' d='M25.5 15.5L31.5 15.5'/%3E%3C/g%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%2309090b'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='3.2' d='M22.5 8.2C14.5 5.2 6.8 10.6 6.8 18.5C6.8 25.8 12.8 30.2 20.2 29.5C24.2 29.1 27.4 26.8 29.2 23.6'/%3E%3Cpath stroke-width='1.2' stroke-dasharray='1.8 2.8' opacity='0.7' d='M20.5 10.2C14.5 8 9.2 12.2 9.2 18.5C9.2 24.2 14 27.6 19.8 27'/%3E%3Cpath stroke-width='2' d='M29.2 23.6L31.5 21.2L30.2 19.2'/%3E%3Cpath fill='%23ffffff' stroke='none' d='M20.5 5.2L27.5 6.8L25.2 11.8L20.8 9.8Z'/%3E%3Cpath stroke-width='1.3' d='M27.2 7.2L30.5 5.8M29.2 6.4L31.2 7.8'/%3E%3Ccircle cx='23.8' cy='7.6' r='0.9' fill='%2309090b' stroke='none'/%3E%3Cpath stroke-width='1.8' d='M25.5 15.5L31.5 15.5'/%3E%3C/g%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            overscroll-behavior-y: none;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulseRing {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(1.12); opacity: 0.35; }
+        }
+        .animate-breathe {
+            animation: pulseRing 8s infinite ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.25s ease-in-out 2;
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-950 dark:bg-black dark:text-white min-h-screen flex flex-col items-center justify-between transition-colors duration-200 selection:bg-zinc-900 selection:text-white dark:selection:bg-white dark:selection:text-black">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-xs font-semibold tracking-wide bg-zinc-900 text-white dark:bg-white dark:text-black shadow-lg opacity-0 pointer-events-none transition-all duration-300">
+        Saved
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 1. STEALTH LOCK SCREEN ("DAILY PULSE" COVER)              -->
+    <!-- ========================================================= -->
+    <div id="lock-screen" class="w-full max-w-md min-h-screen flex flex-col justify-between px-6 py-10">
+        <!-- Top Discreet Header -->
+        <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black flex items-center justify-center font-mono font-bold text-sm">
+                    DP
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold tracking-tight">DAILY PULSE</h1>
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400">Personal Wellness & Routine</p>
+                </div>
+            </div>
+            <button onclick="toggleTheme()" aria-label="Toggle theme" class="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+                <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+        </div>
+
+        <!-- PIN Dots Display -->
+        <div class="flex flex-col items-center my-6">
+            <span class="text-[11px] font-mono uppercase tracking-[0.2em] text-zinc-400 dark:text-zinc-500 mb-4">ENTER PASSCODE</span>
+            <div id="pin-dots" class="flex gap-4">
+                <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-400 dark:border-zinc-600 transition-all"></div>
+                <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-400 dark:border-zinc-600 transition-all"></div>
+                <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-400 dark:border-zinc-600 transition-all"></div>
+                <div class="w-3.5 h-3.5 rounded-full border-2 border-zinc-400 dark:border-zinc-600 transition-all"></div>
+            </div>
+        </div>
+
+        <!-- Monochrome Keypad -->
+        <div class="grid grid-cols-3 gap-3.5 max-w-[290px] w-full mx-auto">
+            <button onclick="pressKey('1')" class="h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xl font-semibold active:scale-95 transition">1</button>
+            <button onclick="pressKey('2')" class="h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xl font-semibold active:scale-95 transition">2</button>
+            <button onclick="pressKey('3')" class="h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xl font-semibold active:scale-95 transition">3</button>
+            <button onclick="pressKey('4')" class="h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xl font-semibold active:scale-95 transition">4</button>
+            <button onclick="pressKey('5')" class="h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xl font-semibold active:scale-95 transition">5</button>
+            <button onclick="pressKey('6')" class="h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xl font-semibold active:scale-95 transition">6</button>
+            <button onclick="pressKey('7')" class="h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xl font-semibold active:scale-95 transition">7</button>
+            <button onclick="pressKey('8')" class="h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xl font-semibold active:scale-95 transition">8</button>
+            <button onclick="pressKey('9')" class="h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xl font-semibold active:scale-95 transition">9</button>
+            <button onclick="clearPin()" class="h-16 rounded-2xl text-xs font-mono uppercase tracking-wider text-zinc-500 hover:text-zinc-900 dark:hover:text-white active:scale-95 transition">CLR</button>
+            <button onclick="pressKey('0')" class="h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xl font-semibold active:scale-95 transition">0</button>
+            <button onclick="backspacePin()" aria-label="Delete" class="h-16 rounded-2xl flex items-center justify-center text-zinc-500 hover:text-zinc-900 dark:hover:text-white active:scale-95 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 00-2-2h-8.172a2 2 0 00-1.414.586L3 12z"/></svg>
+            </button>
+        </div>
+
+        <div class="text-center text-[11px] font-mono text-zinc-400 dark:text-zinc-600">
+            OFFLINE LOCAL VAULT • ZERO CLOUD SYNC
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 2. DECOY APP: "DAILY PULSE" (HYDRATION & ROUTINE TRACKER) -->
+    <!-- ========================================================= -->
+    <div id="decoy-app" class="hidden w-full max-w-md min-h-screen flex flex-col justify-between px-5 py-6">
+        <div class="space-y-5">
+            <!-- Top Bar -->
+            <div class="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-4">
+                <div>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">WELLNESS LOG</span>
+                    <h2 class="text-lg font-bold tracking-tight">DAILY PULSE</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleTheme()" class="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800">
+                        <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                        <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                    </button>
+                    <button onclick="lockApp()" class="px-3 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black text-xs font-mono font-semibold">
+                        LOCK
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hydration Tracker Card -->
+            <div class="p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-mono uppercase tracking-wider text-zinc-500">DAILY HYDRATION</span>
+                    <span id="decoy-water-count" class="text-xs font-mono font-bold">5 / 8 GLASSES</span>
+                </div>
+                <div class="w-full h-2.5 bg-zinc-100 dark:bg-zinc-900 rounded-full overflow-hidden mb-4">
+                    <div id="decoy-water-bar" class="h-full bg-zinc-950 dark:bg-white transition-all duration-300" style="width: 62.5%"></div>
+                </div>
+                <div class="flex gap-2.5">
+                    <button onclick="updateDecoyWater(1)" class="flex-1 py-2.5 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black text-xs font-semibold active:scale-95 transition">+1 Glass (250ml)</button>
+                    <button onclick="updateDecoyWater(-1)" class="px-4 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold active:scale-95 transition">-1</button>
+                </div>
+            </div>
+
+            <!-- Daily Routine Checklist -->
+            <div class="p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-3">
+                <span class="text-xs font-mono uppercase tracking-wider text-zinc-500 block">DAILY HEALTH HABITS</span>
+                <div id="decoy-habits-list" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Sleep & Energy Summary -->
+            <div class="grid grid-cols-2 gap-3">
+                <div class="p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                    <span class="text-[11px] font-mono text-zinc-500">AVG SLEEP</span>
+                    <p class="text-xl font-bold mt-1">7h 40m</p>
+                </div>
+                <div class="p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                    <span class="text-[11px] font-mono text-zinc-500">STEP GOAL</span>
+                    <p class="text-xl font-bold mt-1">8,420</p>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-center text-[11px] font-mono text-zinc-400 dark:text-zinc-600 mt-6">
+            DAILY PULSE v2.4 • LOCAL DEVICE STORAGE
+        </p>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 3. REAL APP: ANTI-OUROBOROS (CORE HABIT & RISK TRACKER)   -->
+    <!-- ========================================================= -->
+    <div id="real-app" class="hidden w-full max-w-md min-h-screen flex flex-col justify-between pb-24">
+        <!-- Sticky Top Header -->
+        <header class="sticky top-0 z-30 backdrop-blur-md bg-zinc-50/90 dark:bg-black/90 border-b border-zinc-200 dark:border-zinc-800 px-5 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <!-- Anti-Ouroboros Severed Serpent SVG Emblem -->
+                <div class="w-10 h-10 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black flex items-center justify-center shadow-sm">
+                    <svg class="w-7 h-7" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- Thick Coiled Serpent Body (Open C-Arc, Clearly Not a G) -->
+                        <path stroke-width="3.2" d="M22.5 8.2C14.5 5.2 6.8 10.6 6.8 18.5C6.8 25.8 12.8 30.2 20.2 29.5C24.2 29.1 27.4 26.8 29.2 23.6" />
+                        <!-- Serpent Dorsal Scales -->
+                        <path stroke-width="1.2" stroke-dasharray="1.8 2.8" opacity="0.7" d="M20.5 10.2C14.5 8 9.2 12.2 9.2 18.5C9.2 24.2 14 27.6 19.8 27" />
+                        <!-- Whip-like Tail Tip -->
+                        <path stroke-width="2" d="M29.2 23.6L31.5 21.2L30.2 19.2" />
+                        <!-- Triangular Viper Head Raised & Biting Upward Away from Tail -->
+                        <path fill="currentColor" stroke="none" d="M20.5 5.2L27.5 6.8L25.2 11.8L20.8 9.8Z" />
+                        <!-- Forked Serpent Tongue -->
+                        <path stroke-width="1.3" d="M27.2 7.2L30.5 5.8M29.2 6.4L31.2 7.8" />
+                        <!-- Eye Cutout -->
+                        <circle cx="23.8" cy="7.6" r="0.9" class="fill-white dark:fill-black" stroke="none" />
+                        <!-- Severed Loop Slash -->
+                        <path stroke-width="1.8" d="M25.5 15.5L31.5 15.5" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm font-extrabold tracking-wider uppercase">ANTI-OUROBOROS</h1>
+                    <p class="text-[10px] font-mono text-zinc-500">BREAK THE LOOP</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="toggleTheme()" aria-label="Toggle Light/Dark Mode" class="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition">
+                    <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+                <button onclick="lockApp()" class="px-3 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black text-[11px] font-mono font-bold tracking-wider active:scale-95 transition">
+                    EXIT
+                </button>
+            </div>
+        </header>
+
+        <!-- Main View Container -->
+        <main class="px-5 pt-5 space-y-5 flex-1">
+
+            <!-- TAB 1: DASHBOARD / CHECK-IN -->
+            <section id="tab-dashboard" class="space-y-5">
+                <!-- Automatic Danger Hour Shield Alert -->
+                <div id="danger-hour-banner" class="hidden p-4 rounded-3xl border-2 border-zinc-950 dark:border-white bg-zinc-100 dark:bg-zinc-900 flex items-start gap-3">
+                    <div class="w-8 h-8 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-mono uppercase tracking-widest font-bold block">HIGH-RISK WINDOW ACTIVE</span>
+                        <p id="danger-hour-text" class="text-xs font-semibold mt-0.5 leading-snug"></p>
+                    </div>
+                </div>
+
+                <!-- Hero Streak Card -->
+                <div class="p-6 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 relative overflow-hidden">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <span class="text-[11px] font-mono uppercase tracking-widest text-zinc-500">ACTIVE HAPPY DAYS</span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <span id="stat-streak" class="text-5xl font-extrabold tracking-tight">0</span>
+                                <span class="text-xs font-mono text-zinc-500">DAYS CLEAN</span>
+                            </div>
+                        </div>
+                        <span id="rank-badge" class="px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase border border-zinc-300 dark:border-zinc-700">
+                            INITIATE
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-900">
+                        <div>
+                            <span class="text-[10px] font-mono text-zinc-500 block">BEST RUN</span>
+                            <span id="stat-best" class="text-base font-bold">0d</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-mono text-zinc-500 block">TOTAL HAPPY</span>
+                            <span id="stat-total" class="text-base font-bold">0d</span>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-mono text-zinc-500 block">DISCIPLINE</span>
+                            <span id="stat-rate" class="text-base font-bold">100%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Check-in Card -->
+                <div class="p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">DAILY LOG</span>
+                            <h2 id="today-date-label" class="text-sm font-bold">Today</h2>
+                        </div>
+                        <span id="today-status-badge" class="px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400">
+                            UNLOGGED
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="logDayStatus(getTodayStr(), 'clean')" class="py-3.5 px-4 rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-black font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 active:scale-95 transition shadow-sm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                            Happy Day
+                        </button>
+                        <button onclick="openSlipModal(getTodayStr())" class="py-3.5 px-4 rounded-2xl border border-zinc-300 dark:border-zinc-700 font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-zinc-100 dark:hover:bg-zinc-900 active:scale-95 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            Slip / Near Miss
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Urge Override Emergency Trigger -->
+                <button onclick="openUrgeModal()" class="w-full p-5 rounded-3xl bg-zinc-950 text-white dark:bg-white dark:text-black flex items-center justify-between group active:scale-[0.98] transition shadow-md">
+                    <div class="text-left">
+                        <span class="text-[10px] font-mono uppercase tracking-widest opacity-70 block">EMERGENCY PROTOCOL</span>
+                        <span class="text-base font-extrabold tracking-tight">URGE OVERRIDE (5 MIN)</span>
+                    </div>
+                    <div class="w-10 h-10 rounded-2xl bg-white/15 dark:bg-black/10 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                </button>
+
+                <!-- Behavioral Risk Intelligence Summary -->
+                <div class="p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-mono uppercase tracking-widest text-zinc-500">BEHAVIORAL RISK MAP</span>
+                        <span id="slip-count-badge" class="text-[11px] font-mono text-zinc-400">0 Slips Analyzed</span>
+                    </div>
+                    <div id="behavior-analytics-box" class="space-y-2.5 text-xs">
+                        <p class="text-zinc-500">No slips logged yet. Every slip or near miss tracked builds your personal vulnerability map.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: CALENDAR & SLIP AUTOPSY LOG -->
+            <section id="tab-calendar" class="hidden space-y-5">
+                <div class="p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                    <!-- Month Switcher -->
+                    <div class="flex items-center justify-between mb-4">
+                        <button onclick="changeMonth(-1)" class="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                        </button>
+                        <h2 id="calendar-month-label" class="text-sm font-bold uppercase tracking-wider font-mono">MONTH YEAR</h2>
+                        <button onclick="changeMonth(1)" class="p-2 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+
+                    <!-- Weekday Headers -->
+                    <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-mono text-zinc-400 mb-2">
+                        <span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span>
+                    </div>
+
+                    <!-- Calendar Grid -->
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+                    <!-- Legend -->
+                    <div class="flex items-center justify-center gap-4 mt-4 pt-3 border-t border-zinc-100 dark:border-zinc-900 text-[10px] font-mono text-zinc-500">
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-zinc-950 dark:bg-white inline-block"></span> HAPPY DAY</span>
+                        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-zinc-400 dark:border-zinc-600 inline-block"></span> SLIP / NEAR MISS</span>
+                    </div>
+                    <p class="text-center text-[10px] text-zinc-400 mt-2">Tap any date to toggle Happy Day, Slip, or Clear</p>
+                </div>
+
+                <!-- Recent Slip & Behavior History -->
+                <div class="p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-3">
+                    <span class="text-[11px] font-mono uppercase tracking-widest text-zinc-500 block">SLIP AUTOPSY HISTORY</span>
+                    <div id="slip-history-list" class="space-y-2.5"></div>
+                </div>
+            </section>
+
+            <!-- TAB 3: HEALTH & NEURO-RECOVERY TIMELINE -->
+            <section id="tab-health" class="hidden space-y-5">
+                <div class="p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950">
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">PHYSIOLOGICAL RESET</span>
+                    <h2 class="text-lg font-extrabold mt-0.5">Health & Brain Recovery</h2>
+                    <p class="text-xs text-zinc-500 mt-1">Milestones update automatically based on your active Happy Days streak.</p>
+                </div>
+
+                <div id="health-milestones-list" class="space-y-3"></div>
+            </section>
+
+            <!-- TAB 4: STEALTH & VAULT SETTINGS -->
+            <section id="tab-vault" class="hidden space-y-5">
+                <!-- Core Directive Editor -->
+                <div class="p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-3">
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">URGE OVERRIDE ANCHOR</span>
+                    <h3 class="text-sm font-bold">My Personal Directive</h3>
+                    <textarea id="core-directive-input" rows="3" class="w-full p-3.5 rounded-2xl text-xs border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 focus:outline-none focus:border-zinc-950 dark:focus:border-white" placeholder="Write why you refuse to go back to the loop..."></textarea>
+                    <button onclick="saveDirective()" class="w-full py-3 rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-black text-xs font-bold uppercase tracking-wider active:scale-95 transition">
+                        Save Directive
+                    </button>
+                </div>
+
+                <!-- Dual-PIN Stealth Configuration -->
+                <div class="p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-4">
+                    <div>
+                        <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">DUAL-PASS PRIVACY</span>
+                        <h3 class="text-sm font-bold">Passcode Configuration</h3>
+                        <p class="text-[11px] text-zinc-500 mt-0.5">Real PIN opens Anti-Ouroboros. Decoy PIN opens Daily Pulse (Hydration & Health).</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="text-[10px] font-mono uppercase text-zinc-500 block mb-1">REAL PIN (4 DIGITS)</label>
+                            <input id="real-pin-input" type="tel" maxlength="4" pattern="[0-9]*" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-center tracking-[0.3em]">
+                        </div>
+                        <div>
+                            <label class="text-[10px] font-mono uppercase text-zinc-500 block mb-1">DECOY PIN (4 DIGITS)</label>
+                            <input id="decoy-pin-input" type="tel" maxlength="4" pattern="[0-9]*" class="w-full px-3.5 py-2.5 rounded-xl font-mono text-sm border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-center tracking-[0.3em]">
+                        </div>
+                    </div>
+
+                    <button onclick="savePins()" class="w-full py-3 rounded-2xl border border-zinc-300 dark:border-zinc-700 text-xs font-bold uppercase tracking-wider hover:bg-zinc-100 dark:hover:bg-zinc-900 active:scale-95 transition">
+                        Update Passcodes
+                    </button>
+                </div>
+
+                <!-- Security & Offline Backup -->
+                <div class="p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-3">
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">SECURITY & BACKUP</span>
+                    <div class="flex items-center justify-between py-2">
+                        <div>
+                            <span class="text-xs font-semibold block">Stealth Auto-Lock</span>
+                            <span class="text-[10px] text-zinc-500">Locks instantly when switching apps or locking screen</span>
+                        </div>
+                        <button id="autolock-toggle-btn" onclick="toggleAutoLock()" class="px-3.5 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black text-xs font-mono font-bold">
+                            ON
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between py-2 border-t border-zinc-100 dark:border-zinc-900">
+                        <span class="text-xs font-semibold">Theme Mode</span>
+                        <button onclick="toggleTheme()" class="px-4 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-mono">
+                            Switch Light / Dark
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 pt-2">
+                        <button onclick="exportData()" class="py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-mono font-semibold">
+                            Copy JSON Backup
+                        </button>
+                        <button onclick="requestResetConfirmation()" id="reset-btn" class="py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-mono text-zinc-500">
+                            Reset All Data
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation Bar -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md backdrop-blur-md bg-zinc-50/95 dark:bg-black/95 border-t border-zinc-200 dark:border-zinc-800 px-4 py-2.5 grid grid-cols-4 gap-1 z-30">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-950 dark:text-white font-bold">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span class="text-[10px] font-mono">CORE</span>
+            </button>
+            <button onclick="switchTab('calendar')" id="nav-calendar" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 dark:text-zinc-500">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <span class="text-[10px] font-mono">LOG</span>
+            </button>
+            <button onclick="switchTab('health')" id="nav-health" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 dark:text-zinc-500">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <span class="text-[10px] font-mono">HEALTH</span>
+            </button>
+            <button onclick="switchTab('vault')" id="nav-vault" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-zinc-400 dark:text-zinc-500">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <span class="text-[10px] font-mono">VAULT</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: SLIP & BEHAVIORAL RISK LOGGER                    -->
+    <!-- ========================================================= -->
+    <div id="slip-modal" class="hidden fixed inset-0 z-40 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 p-6 space-y-4 max-h-[90vh] overflow-y-auto no-scrollbar">
+            <div class="flex justify-between items-center">
+                <div>
+                    <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-500">STRICT DISCIPLINE LOG</span>
+                    <h3 class="text-base font-extrabold">Log Slip / Near Miss (<span id="slip-modal-date"></span>)</h3>
+                </div>
+                <button onclick="closeSlipModal()" class="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Strict Classification (Both count as a Slip) -->
+            <div>
+                <label class="text-[11px] font-mono uppercase text-zinc-500 block mb-2">1. CLASSIFICATION (BOTH RESET STREAK)</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="selectSlipSeverity('Full Slip')" class="severity-chip px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-bold">Full Slip</button>
+                    <button type="button" onclick="selectSlipSeverity('Near Miss (Peeking / Edging)')" class="severity-chip px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-bold">Near Miss (Counts as Slip)</button>
+                </div>
+            </div>
+
+            <!-- Primary Trigger Selection -->
+            <div>
+                <label class="text-[11px] font-mono uppercase text-zinc-500 block mb-2">2. PRIMARY TRIGGER / EMOTION</label>
+                <div id="trigger-chips" class="flex flex-wrap gap-2">
+                    <button type="button" onclick="selectTrigger(this, 'Boredom / Idle')" class="trigger-chip px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold">Boredom / Idle</button>
+                    <button type="button" onclick="selectTrigger(this, 'Stress / Anxiety')" class="trigger-chip px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold">Stress / Anxiety</button>
+                    <button type="button" onclick="selectTrigger(this, 'Social Media / Visual')" class="trigger-chip px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold">Social Media / Visual</button>
+                    <button type="button" onclick="selectTrigger(this, 'Loneliness')" class="trigger-chip px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold">Loneliness</button>
+                    <button type="button" onclick="selectTrigger(this, 'Exhaustion / Insomnia')" class="trigger-chip px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold">Exhaustion / Insomnia</button>
+                    <button type="button" onclick="selectTrigger(this, 'Chaser Effect')" class="trigger-chip px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold">Chaser Effect</button>
+                </div>
+            </div>
+
+            <!-- High-Risk Time Window -->
+            <div>
+                <label class="text-[11px] font-mono uppercase text-zinc-500 block mb-2">3. HIGH-RISK TIME WINDOW</label>
+                <div class="grid grid-cols-2 gap-2" id="time-chips">
+                    <button type="button" onclick="selectTimeWindow(this, 'Late Night (11PM–3AM)')" class="time-chip px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-left">Late Night (11PM–3AM)</button>
+                    <button type="button" onclick="selectTimeWindow(this, 'Morning in Bed (6AM–10AM)')" class="time-chip px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-left">Morning in Bed (6AM–10AM)</button>
+                    <button type="button" onclick="selectTimeWindow(this, 'Afternoon Slump (1PM–5PM)')" class="time-chip px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-left">Afternoon Slump (1PM–5PM)</button>
+                    <button type="button" onclick="selectTimeWindow(this, 'Evening Isolation (7PM–11PM)')" class="time-chip px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-left">Evening Isolation (7PM–11PM)</button>
+                </div>
+            </div>
+
+            <!-- Brief Context Note -->
+            <div>
+                <label class="text-[11px] font-mono uppercase text-zinc-500 block mb-1.5">4. WHAT HAPPENED RIGHT BEFORE? (OPTIONAL)</label>
+                <input id="slip-note-input" type="text" placeholder="e.g., Scrolling reels in bed without locking phone..." class="w-full px-3.5 py-2.5 rounded-xl text-xs border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 focus:outline-none">
+            </div>
+
+            <button onclick="confirmSlipLog()" class="w-full py-3.5 rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-black text-xs font-extrabold uppercase tracking-wider active:scale-95 transition">
+                Record Slip & Update Risk Map
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: 5-MINUTE URGE OVERRIDE                           -->
+    <!-- ========================================================= -->
+    <div id="urge-modal" class="hidden fixed inset-0 z-50 bg-zinc-50 dark:bg-black flex flex-col justify-between p-6">
+        <div class="w-full max-w-md mx-auto flex justify-between items-center">
+            <span class="text-xs font-mono uppercase tracking-widest text-zinc-500">PROTOCOL ACTIVE</span>
+            <button onclick="closeUrgeModal()" class="px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 text-xs font-mono">
+                CLOSE
+            </button>
+        </div>
+
+        <div class="w-full max-w-md mx-auto flex flex-col items-center text-center my-auto space-y-8">
+            <!-- Breathing Visual Circle -->
+            <div class="relative flex items-center justify-center w-48 h-48">
+                <div class="absolute inset-0 rounded-full border-2 border-zinc-950 dark:border-white animate-breathe"></div>
+                <div class="w-36 h-36 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-black flex flex-col items-center justify-center">
+                    <span id="urge-timer" class="text-3xl font-mono font-extrabold">05:00</span>
+                    <span id="breath-cue" class="text-[10px] font-mono uppercase tracking-widest mt-1 opacity-75">INHALE SLOWLY</span>
+                </div>
+            </div>
+
+            <!-- User's Personal Directive -->
+            <div class="p-5 rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 w-full">
+                <span class="text-[10px] font-mono uppercase tracking-widest text-zinc-400 block mb-2">YOUR DIRECTIVE</span>
+                <p id="urge-directive-display" class="text-sm font-semibold leading-relaxed"></p>
+            </div>
+
+            <p class="text-xs text-zinc-500 max-w-xs">
+                Put your phone down, stand up, drink cold water, or step out of the room until the timer finishes.
+            </p>
+        </div>
+
+        <div class="w-full max-w-md mx-auto">
+            <button onclick="completeUrgeOverride()" class="w-full py-4 rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-black font-extrabold text-xs uppercase tracking-widest active:scale-95 transition">
+                URGE DEFEATED — LOG HAPPY DAY
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- APPLICATION LOGIC & OFFLINE STORAGE ENGINE                -->
+    <!-- ========================================================= -->
+    <script>
+        const STORAGE_KEY = 'anti_ouroboros_state_v2';
+
+        const defaultState = {
+            theme: 'dark', // 'dark' or 'light'
+            autoLock: true,
+            realPin: '1234',
+            decoyPin: '0000',
+            directive: 'The urge is a temporary chemical spike. It will pass in 5 minutes. I refuse to feed the cycle that drains my energy, focus, and self-respect.',
+            logs: {}, // { 'YYYY-MM-DD': { status: 'clean' | 'slip', severity: '', trigger: '', timeWindow: '', note: '' } }
+            decoy: {
+                water: 5,
+                habits: [
+                    { id: 1, text: 'Morning 20m walk / sunlight', done: true },
+                    { id: 2, text: 'No caffeine after 2:00 PM', done: true },
+                    { id: 3, text: '30m strength or mobility session', done: false },
+                    { id: 4, text: 'Screens off 30m before sleep', done: false }
+                ]
+            }
+        };
+
+        let appState = loadState();
+        let enteredPin = '';
+        let currentCalendarDate = new Date();
+        let activeSlipDate = null;
+        let selectedSeverity = 'Full Slip';
+        let selectedTrigger = 'Boredom / Idle';
+        let selectedTimeWindow = 'Late Night (11PM–3AM)';
+        let urgeInterval = null;
+        let resetConfirmPending = false;
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                const parsed = JSON.parse(raw);
+                return {
+                    ...defaultState,
+                    ...parsed,
+                    decoy: { ...defaultState.decoy, ...(parsed.decoy || {}) }
+                };
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                showToast('Storage warning: could not save locally.');
+            }
+        }
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            el.classList.add('opacity-100');
+            setTimeout(() => {
+                el.classList.remove('opacity-100');
+                el.classList.add('opacity-0');
+            }, 2200);
+        }
+
+        // ---------------- THEME MANAGEMENT ----------------
+        function applyTheme() {
+            const html = document.documentElement;
+            if (appState.theme === 'dark') {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState();
+        }
+
+        // ---------------- DUAL-PIN LOCK ENGINE ----------------
+        function pressKey(digit) {
+            if (enteredPin.length >= 4) return;
+            enteredPin += digit;
+            renderPinDots();
+            if (enteredPin.length === 4) {
+                setTimeout(evaluatePin, 120);
+            }
+        }
+
+        function backspacePin() {
+            enteredPin = enteredPin.slice(0, -1);
+            renderPinDots();
+        }
+
+        function clearPin() {
+            enteredPin = '';
+            renderPinDots();
+        }
+
+        function renderPinDots() {
+            const dots = document.getElementById('pin-dots').children;
+            for (let i = 0; i < 4; i++) {
+                if (i < enteredPin.length) {
+                    dots[i].classList.add('bg-zinc-950', 'dark:bg-white', 'border-zinc-950', 'dark:border-white', 'scale-110');
+                } else {
+                    dots[i].classList.remove('bg-zinc-950', 'dark:bg-white', 'border-zinc-950', 'dark:border-white', 'scale-110');
+                }
+            }
+        }
+
+        function evaluatePin() {
+            if (enteredPin === appState.realPin) {
+                enteredPin = '';
+                renderPinDots();
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('decoy-app').classList.add('hidden');
+                document.getElementById('real-app').classList.remove('hidden');
+                refreshRealApp();
+            } else if (enteredPin === appState.decoyPin) {
+                enteredPin = '';
+                renderPinDots();
+                document.getElementById('lock-screen').classList.add('hidden');
+                document.getElementById('real-app').classList.add('hidden');
+                document.getElementById('decoy-app').classList.remove('hidden');
+                renderDecoyApp();
+            } else {
+                const container = document.getElementById('pin-dots');
+                container.classList.add('animate-shake');
+                setTimeout(() => container.classList.remove('animate-shake'), 350);
+                enteredPin = '';
+                renderPinDots();
+                showToast('Incorrect Passcode');
+            }
+        }
+
+        function lockApp() {
+            enteredPin = '';
+            renderPinDots();
+            closeSlipModal();
+            closeUrgeModal();
+            document.getElementById('real-app').classList.add('hidden');
+            document.getElementById('decoy-app').classList.add('hidden');
+            document.getElementById('lock-screen').classList.remove('hidden');
+        }
+
+        function toggleAutoLock() {
+            appState.autoLock = !appState.autoLock;
+            saveState();
+            updateAutoLockUI();
+            showToast(`Stealth Auto-Lock: ${appState.autoLock ? 'ENABLED' : 'DISABLED'}`);
+        }
+
+        function updateAutoLockUI() {
+            const btn = document.getElementById('autolock-toggle-btn');
+            if (!btn) return;
+            if (appState.autoLock) {
+                btn.textContent = 'ON';
+                btn.className = 'px-3.5 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-black text-xs font-mono font-bold';
+            } else {
+                btn.textContent = 'OFF';
+                btn.className = 'px-3.5 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 text-xs font-mono text-zinc-500';
+            }
+        }
+
+        // ---------------- DECOY APP LOGIC ----------------
+        function renderDecoyApp() {
+            const count = appState.decoy.water;
+            document.getElementById('decoy-water-count').textContent = `${count} / 8 GLASSES`;
+            const pct = Math.min(100, Math.round((count / 8) * 100));
+            document.getElementById('decoy-water-bar').style.width = `${pct}%`;
+
+            const list = document.getElementById('decoy-habits-list');
+            list.innerHTML = appState.decoy.habits.map(h => `
+                <button onclick="toggleDecoyHabit(${h.id})" class="w-full flex items-center justify-between p-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 text-left transition">
+                    <span class="text-xs font-medium ${h.done ? 'line-through text-zinc-400' : ''}">${h.text}</span>
+                    <span class="w-5 h-5 rounded-md border border-zinc-400 dark:border-zinc-600 flex items-center justify-center ${h.done ? 'bg-zinc-950 text-white dark:bg-white dark:text-black border-transparent' : ''}">
+                        ${h.done ? '✓' : ''}
+                    </span>
+                </button>
+            `).join('');
+        }
+
+        function updateDecoyWater(delta) {
+            appState.decoy.water = Math.max(0, Math.min(16, appState.decoy.water + delta));
+            saveState();
+            renderDecoyApp();
+        }
+
+        function toggleDecoyHabit(id) {
+            const item = appState.decoy.habits.find(h => h.id === id);
+            if (item) {
+                item.done = !item.done;
+                saveState();
+                renderDecoyApp();
+            }
+        }
+
+        // ---------------- DATE HELPERS ----------------
+        function formatDateStr(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getTodayStr() {
+            return formatDateStr(new Date());
+        }
+
+        // ---------------- CORE TRACKER METRICS ----------------
+        function calculateMetrics() {
+            const entries = Object.entries(appState.logs).sort((a, b) => a[0].localeCompare(b[0]));
+            let totalHappy = 0;
+            let totalSlips = 0;
+
+            entries.forEach(([, val]) => {
+                if (val.status === 'clean') totalHappy++;
+                if (val.status === 'slip') totalSlips++;
+            });
+
+            // Calculate Best Streak across sorted logged days
+            let bestStreak = 0;
+            let running = 0;
+            let prevDate = null;
+
+            entries.forEach(([dateStr, val]) => {
+                const curr = new Date(dateStr + 'T00:00:00');
+                if (val.status === 'clean') {
+                    if (prevDate) {
+                        const diffDays = Math.round((curr - prevDate) / 86400000);
+                        running = (diffDays === 1) ? running + 1 : 1;
+                    } else {
+                        running = 1;
+                    }
+                    if (running > bestStreak) bestStreak = running;
+                    prevDate = curr;
+                } else {
+                    running = 0;
+                    prevDate = null;
+                }
+            });
+
+            // Calculate Active Streak backwards from today (or yesterday if today isn't logged yet)
+            let activeStreak = 0;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            let cursor = new Date(today);
+
+            const todayLog = appState.logs[formatDateStr(cursor)];
+            if (!todayLog) {
+                cursor.setDate(cursor.getDate() - 1);
+            }
+
+            while (true) {
+                const key = formatDateStr(cursor);
+                const log = appState.logs[key];
+                if (log && log.status === 'clean') {
+                    activeStreak++;
+                    cursor.setDate(cursor.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+
+            if (activeStreak > bestStreak) bestStreak = activeStreak;
+            const totalLogged = totalHappy + totalSlips;
+            const rate = totalLogged === 0 ? 100 : Math.round((totalHappy / totalLogged) * 100);
+
+            return { activeStreak, bestStreak, totalHappy, totalSlips, rate };
+        }
+
+        function getRankName(streak) {
+            if (streak >= 90) return 'UNBROKEN';
+            if (streak >= 30) return 'SOVEREIGN';
+            if (streak >= 14) return 'IRONCLAD';
+            if (streak >= 7) return 'RESOLUTE';
+            if (streak >= 3) return 'AWAKENED';
+            return 'INITIATE';
+        }
+
+        function refreshRealApp() {
+            const metrics = calculateMetrics();
+            document.getElementById('stat-streak').textContent = metrics.activeStreak;
+            document.getElementById('stat-best').textContent = `${metrics.bestStreak}d`;
+            document.getElementById('stat-total').textContent = `${metrics.totalHappy}d`;
+            document.getElementById('stat-rate').textContent = `${metrics.rate}%`;
+            document.getElementById('rank-badge').textContent = getRankName(metrics.activeStreak);
+
+            // Today Status
+            const todayStr = getTodayStr();
+            const options = { weekday: 'short', month: 'short', day: 'numeric' };
+            document.getElementById('today-date-label').textContent = new Date().toLocaleDateString('en-US', options);
+
+            const todayLog = appState.logs[todayStr];
+            const badge = document.getElementById('today-status-badge');
+            if (!todayLog) {
+                badge.textContent = 'UNLOGGED';
+                badge.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-900 text-zinc-500';
+            } else if (todayLog.status === 'clean') {
+                badge.textContent = '✓ HAPPY DAY LOGGED';
+                badge.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold bg-zinc-950 text-white dark:bg-white dark:text-black';
+            } else {
+                badge.textContent = todayLog.severity?.startsWith('Near Miss') ? '× NEAR MISS (SLIP)' : '× SLIP LOGGED';
+                badge.className = 'px-3 py-1 rounded-full text-[10px] font-mono font-bold border border-zinc-400 dark:border-zinc-600';
+            }
+
+            // Populate Vault Inputs
+            document.getElementById('core-directive-input').value = appState.directive;
+            document.getElementById('real-pin-input').value = appState.realPin;
+            document.getElementById('decoy-pin-input').value = appState.decoyPin;
+            updateAutoLockUI();
+
+            checkDangerHourAlert();
+            renderBehaviorAnalytics();
+            renderCalendar();
+            renderSlipHistory();
+            renderHealthProgress(metrics.activeStreak);
+        }
+
+        function checkDangerHourAlert() {
+            const banner = document.getElementById('danger-hour-banner');
+            const textEl = document.getElementById('danger-hour-text');
+            const slips = Object.values(appState.logs).filter(l => l.status === 'slip');
+
+            if (slips.length === 0) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            // Determine peak danger window from user's slip history
+            const timeCounts = {};
+            slips.forEach(s => {
+                const w = s.timeWindow || 'Late Night (11PM–3AM)';
+                timeCounts[w] = (timeCounts[w] || 0) + 1;
+            });
+            const topWindow = Object.entries(timeCounts).sort((a, b) => b[1] - a[1])[0][0];
+
+            // Match current device hour to window
+            const hour = new Date().getHours();
+            let currentWindow = '';
+            if (hour >= 23 || hour < 3) currentWindow = 'Late Night (11PM–3AM)';
+            else if (hour >= 6 && hour < 10) currentWindow = 'Morning in Bed (6AM–10AM)';
+            else if (hour >= 13 && hour < 17) currentWindow = 'Afternoon Slump (1PM–5PM)';
+            else if (hour >= 19 && hour < 23) currentWindow = 'Evening Isolation (7PM–11PM)';
+
+            if (currentWindow && (currentWindow === topWindow || timeCounts[currentWindow])) {
+                textEl.textContent = `You are currently inside your ${currentWindow} vulnerability zone (${timeCounts[currentWindow]} logged slip${timeCounts[currentWindow] > 1 ? 's' : ''}). Put the phone down early.`;
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function logDayStatus(dateStr, status) {
+            if (status === 'clean') {
+                appState.logs[dateStr] = { status: 'clean' };
+                saveState();
+                refreshRealApp();
+                showToast('Happy Day Locked In');
+            }
+        }
+
+        // ---------------- SLIP & BEHAVIORAL RISK ANALYTICS ----------------
+        function openSlipModal(dateStr) {
+            activeSlipDate = dateStr;
+            document.getElementById('slip-modal-date').textContent = dateStr;
+            const existing = appState.logs[dateStr];
+            document.getElementById('slip-note-input').value = existing?.note || '';
+
+            selectedSeverity = existing?.severity || 'Full Slip';
+            selectedTrigger = existing?.trigger || 'Boredom / Idle';
+            selectedTimeWindow = existing?.timeWindow || 'Late Night (11PM–3AM)';
+            highlightModalChips();
+
+            document.getElementById('slip-modal').classList.remove('hidden');
+        }
+
+        function closeSlipModal() {
+            document.getElementById('slip-modal').classList.add('hidden');
+        }
+
+        function selectSlipSeverity(val) {
+            selectedSeverity = val;
+            highlightModalChips();
+        }
+
+        function selectTrigger(btn, val) {
+            selectedTrigger = val;
+            highlightModalChips();
+        }
+
+        function selectTimeWindow(btn, val) {
+            selectedTimeWindow = val;
+            highlightModalChips();
+        }
+
+        function highlightModalChips() {
+            document.querySelectorAll('.severity-chip').forEach(el => {
+                const isMatch = (selectedSeverity === 'Full Slip' && el.textContent.trim() === 'Full Slip') ||
+                                (selectedSeverity.startsWith('Near Miss') && el.textContent.trim().startsWith('Near Miss'));
+                if (isMatch) {
+                    el.classList.add('bg-zinc-950', 'text-white', 'dark:bg-white', 'dark:text-black', 'border-transparent');
+                } else {
+                    el.classList.remove('bg-zinc-950', 'text-white', 'dark:bg-white', 'dark:text-black', 'border-transparent');
+                }
+            });
+            document.querySelectorAll('.trigger-chip').forEach(el => {
+                if (el.textContent.trim() === selectedTrigger) {
+                    el.classList.add('bg-zinc-950', 'text-white', 'dark:bg-white', 'dark:text-black', 'border-transparent');
+                } else {
+                    el.classList.remove('bg-zinc-950', 'text-white', 'dark:bg-white', 'dark:text-black', 'border-transparent');
+                }
+            });
+            document.querySelectorAll('.time-chip').forEach(el => {
+                if (el.textContent.trim() === selectedTimeWindow) {
+                    el.classList.add('bg-zinc-950', 'text-white', 'dark:bg-white', 'dark:text-black', 'border-transparent');
+                } else {
+                    el.classList.remove('bg-zinc-950', 'text-white', 'dark:bg-white', 'dark:text-black', 'border-transparent');
+                }
+            });
+        }
+
+        function confirmSlipLog() {
+            if (!activeSlipDate) return;
+            const note = document.getElementById('slip-note-input').value.trim();
+            appState.logs[activeSlipDate] = {
+                status: 'slip',
+                severity: selectedSeverity,
+                trigger: selectedTrigger,
+                timeWindow: selectedTimeWindow,
+                note
+            };
+            saveState();
+            closeSlipModal();
+            refreshRealApp();
+            showToast(selectedSeverity.startsWith('Near Miss') ? 'Near miss counted as slip. Discipline enforced.' : 'Behavioral data recorded. Reset & keep moving.');
+        }
+
+        function renderBehaviorAnalytics() {
+            const slips = Object.values(appState.logs).filter(l => l.status === 'slip');
+            document.getElementById('slip-count-badge').textContent = `${slips.length} Slip${slips.length === 1 ? '' : 's'} Analyzed`;
+
+            const box = document.getElementById('behavior-analytics-box');
+            if (slips.length === 0) {
+                box.innerHTML = `<p class="text-zinc-500">No slips logged yet. Every slip or near miss tracked builds your personal vulnerability map.</p>`;
+                return;
+            }
+
+            const triggerCounts = {};
+            const timeCounts = {};
+            slips.forEach(s => {
+                const t = s.trigger || 'Unknown';
+                const w = s.timeWindow || 'Unknown';
+                triggerCounts[t] = (triggerCounts[t] || 0) + 1;
+                timeCounts[w] = (timeCounts[w] || 0) + 1;
+            });
+
+            const sortedTriggers = Object.entries(triggerCounts).sort((a, b) => b[1] - a[1]);
+            const topTime = Object.entries(timeCounts).sort((a, b) => b[1] - a[1])[0];
+
+            box.innerHTML = `
+                <div class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 flex justify-between items-center">
+                    <span class="text-zinc-500 font-mono text-[11px]">PEAK DANGER WINDOW</span>
+                    <span class="font-bold">${topTime[0]} (${topTime[1]}x)</span>
+                </div>
+                <div class="space-y-2 pt-1">
+                    ${sortedTriggers.slice(0, 3).map(([name, count]) => {
+                        const pct = Math.round((count / slips.length) * 100);
+                        return `
+                            <div>
+                                <div class="flex justify-between text-[11px] mb-1">
+                                    <span class="font-semibold">${name}</span>
+                                    <span class="font-mono text-zinc-500">${count} (${pct}%)</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-zinc-100 dark:bg-zinc-900 rounded-full overflow-hidden">
+                                    <div class="h-full bg-zinc-950 dark:bg-white" style="width: ${pct}%"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderSlipHistory() {
+            const list = document.getElementById('slip-history-list');
+            const slipEntries = Object.entries(appState.logs)
+                .filter(([, val]) => val.status === 'slip')
+                .sort((a, b) => b[0].localeCompare(a[0]));
+
+            if (slipEntries.length === 0) {
+                list.innerHTML = `<p class="text-xs text-zinc-500">Clean slate. No slip events recorded.</p>`;
+                return;
+            }
+
+            list.innerHTML = slipEntries.map(([dateStr, data]) => `
+                <div onclick="openSlipModal('${dateStr}')" class="p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-900 cursor-pointer transition">
+                    <div class="flex justify-between items-center mb-1">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-xs font-bold">${dateStr}</span>
+                            <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border border-zinc-300 dark:border-zinc-700">${data.severity?.startsWith('Near Miss') ? 'NEAR MISS' : 'FULL SLIP'}</span>
+                        </div>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-900">${data.timeWindow || 'Anytime'}</span>
+                    </div>
+                    <p class="text-xs font-semibold">Trigger: ${data.trigger || 'Unspecified'}</p>
+                    ${data.note ? `<p class="text-[11px] text-zinc-500 mt-1">"${data.note}"</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // ---------------- CALENDAR ENGINE ----------------
+        function changeMonth(delta) {
+            currentCalendarDate.setMonth(currentCalendarDate.getMonth() + delta);
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const year = currentCalendarDate.getFullYear();
+            const month = currentCalendarDate.getMonth();
+            const monthNames = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+            document.getElementById('calendar-month-label').textContent = `${monthNames[month]} ${year}`;
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayStr = getTodayStr();
+
+            let cells = '';
+            for (let i = 0; i < firstDay; i++) {
+                cells += `<div class="h-10"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const log = appState.logs[dateStr];
+                const isToday = dateStr === todayStr;
+
+                let cellStyle = 'border border-zinc-100 dark:border-zinc-900 text-zinc-600 dark:text-zinc-400';
+                if (log?.status === 'clean') {
+                    cellStyle = 'bg-zinc-950 text-white dark:bg-white dark:text-black font-bold';
+                } else if (log?.status === 'slip') {
+                    cellStyle = 'border-2 border-zinc-400 dark:border-zinc-600 line-through opacity-75 font-semibold';
+                }
+
+                if (isToday && !log) {
+                    cellStyle += ' ring-1 ring-zinc-950 dark:ring-white';
+                }
+
+                cells += `
+                    <button onclick="cycleCalendarDay('${dateStr}')" class="h-10 rounded-xl text-xs font-mono flex items-center justify-center active:scale-90 transition ${cellStyle}">
+                        ${day}
+                    </button>
+                `;
+            }
+
+            document.getElementById('calendar-grid').innerHTML = cells;
+        }
+
+        function cycleCalendarDay(dateStr) {
+            const current = appState.logs[dateStr];
+            if (!current) {
+                appState.logs[dateStr] = { status: 'clean' };
+                saveState();
+                refreshRealApp();
+                showToast(`${dateStr}: Happy Day`);
+            } else if (current.status === 'clean') {
+                openSlipModal(dateStr);
+            } else {
+                delete appState.logs[dateStr];
+                saveState();
+                refreshRealApp();
+                showToast(`${dateStr}: Cleared`);
+            }
+        }
+
+        // ---------------- HEALTH & RECOVERY TIMELINE ----------------
+        const healthMilestones = [
+            { day: 1, title: 'Cycle Interrupted', desc: 'Acute compulsion spike begins to subside. Prefrontal cortex regains executive control.' },
+            { day: 3, title: 'Dopamine Stabilization', desc: 'Initial withdrawal restlessness peaks and starts fading; mental fog begins lifting.' },
+            { day: 7, title: 'Baseline Energy Surge', desc: 'Sleep architecture deepens, morning alertness improves, and baseline motivation rises.' },
+            { day: 14, title: 'Impulse Control Rewiring', desc: 'Automatic cue-response pathways weaken; resisting triggers requires noticeably less effort.' },
+            { day: 30, title: 'Receptor Sensitivity Recovery', desc: 'Dopamine D2 receptors begin upregulating—everyday tasks, workouts, and music feel rewarding again.' },
+            { day: 60, title: 'Emotional Regulation & Focus', desc: 'Reduced brain fog, steadier mood under stress, and sustained deep-work concentration.' },
+            { day: 90, title: 'Neural Pathway Reset', desc: 'Old habit loop is dormant. Clear self-command and long-term freedom from compulsive lust.' }
+        ];
+
+        function renderHealthProgress(streak) {
+            const container = document.getElementById('health-milestones-list');
+            container.innerHTML = healthMilestones.map(m => {
+                const unlocked = streak >= m.day;
+                const progress = Math.min(100, Math.round((streak / m.day) * 100));
+                return `
+                    <div class="p-4 rounded-3xl border ${unlocked ? 'border-zinc-950 dark:border-white bg-white dark:bg-zinc-950' : 'border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-950/60 opacity-75'}">
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-[10px] font-mono uppercase tracking-widest px-2.5 py-0.5 rounded-full ${unlocked ? 'bg-zinc-950 text-white dark:bg-white dark:text-black font-bold' : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-500'}">
+                                DAY ${m.day} ${unlocked ? '• UNLOCKED' : `• ${progress}%`}
+                            </span>
+                        </div>
+                        <h3 class="text-sm font-bold">${m.title}</h3>
+                        <p class="text-xs text-zinc-500 mt-1 leading-relaxed">${m.desc}</p>
+                        ${!unlocked ? `
+                            <div class="w-full h-1.5 bg-zinc-100 dark:bg-zinc-900 rounded-full overflow-hidden mt-3">
+                                <div class="h-full bg-zinc-950 dark:bg-white" style="width: ${progress}%"></div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ---------------- URGE OVERRIDE TIMER ----------------
+        function openUrgeModal() {
+            document.getElementById('urge-directive-display').textContent = appState.directive;
+            document.getElementById('urge-modal').classList.remove('hidden');
+
+            let secondsLeft = 300; // 5 minutes
+            updateUrgeTimerText(secondsLeft);
+
+            if (urgeInterval) clearInterval(urgeInterval);
+            urgeInterval = setInterval(() => {
+                secondsLeft--;
+                if (secondsLeft <= 0) {
+                    clearInterval(urgeInterval);
+                    document.getElementById('urge-timer').textContent = '00:00';
+                    document.getElementById('breath-cue').textContent = 'URGE PASSED';
+                    return;
+                }
+                updateUrgeTimerText(secondsLeft);
+                const phase = secondsLeft % 8;
+                document.getElementById('breath-cue').textContent = phase >= 4 ? 'INHALE SLOWLY' : 'EXHALE SLOWLY';
+            }, 1000);
+        }
+
+        function updateUrgeTimerText(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            document.getElementById('urge-timer').textContent = `${m}:${s}`;
+        }
+
+        function closeUrgeModal() {
+            if (urgeInterval) clearInterval(urgeInterval);
+            document.getElementById('urge-modal').classList.add('hidden');
+        }
+
+        function completeUrgeOverride() {
+            closeUrgeModal();
+            logDayStatus(getTodayStr(), 'clean');
+            showToast('Urge Defeated! Happy Day Logged.');
+        }
+
+        // ---------------- VAULT & NAVIGATION ----------------
+        function switchTab(tabName) {
+            ['dashboard', 'calendar', 'health', 'vault'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    btn.classList.remove('text-zinc-400', 'dark:text-zinc-500');
+                    btn.classList.add('text-zinc-950', 'dark:text-white', 'font-bold');
+                } else {
+                    btn.classList.add('text-zinc-400', 'dark:text-zinc-500');
+                    btn.classList.remove('text-zinc-950', 'dark:text-white', 'font-bold');
+                }
+            });
+        }
+
+        function saveDirective() {
+            const val = document.getElementById('core-directive-input').value.trim();
+            if (!val) return;
+            appState.directive = val;
+            saveState();
+            showToast('Directive Updated');
+        }
+
+        function savePins() {
+            const real = document.getElementById('real-pin-input').value.trim();
+            const decoy = document.getElementById('decoy-pin-input').value.trim();
+
+            if (!/^\d{4}$/.test(real) || !/^\d{4}$/.test(decoy)) {
+                showToast('Both PINs must be 4 digits');
+                return;
+            }
+            if (real === decoy) {
+                showToast('Real & Decoy PINs must be different');
+                return;
+            }
+            appState.realPin = real;
+            appState.decoyPin = decoy;
+            saveState();
+            showToast('Dual-PIN Passcodes Saved');
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const temp = document.createElement('textarea');
+            temp.value = dataStr;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Backup JSON Copied to Clipboard');
+        }
+
+        function requestResetConfirmation() {
+            const btn = document.getElementById('reset-btn');
+            if (!resetConfirmPending) {
+                resetConfirmPending = true;
+                btn.textContent = 'Tap Again to Wipe';
+                btn.classList.add('border-zinc-950', 'dark:border-white', 'font-bold');
+                setTimeout(() => {
+                    resetConfirmPending = false;
+                    btn.textContent = 'Reset All Data';
+                    btn.classList.remove('border-zinc-950', 'dark:border-white', 'font-bold');
+                }, 3500);
+            } else {
+                appState = JSON.parse(JSON.stringify(defaultState));
+                saveState();
+                applyTheme();
+                resetConfirmPending = false;
+                btn.textContent = 'Reset All Data';
+                refreshRealApp();
+                showToast('All Local Data Wiped');
+            }
+        }
+
+        // Stealth Auto-Lock when switching tabs, minimizing browser, or locking screen
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && appState.autoLock) {
+                const isUnlocked = !document.getElementById('real-app').classList.contains('hidden') ||
+                                   !document.getElementById('decoy-app').classList.contains('hidden');
+                if (isUnlocked) {
+                    lockApp();
+                }
+            }
+        });
+
+        // Initialize on load
+        window.onload = function () {
+            applyTheme();
+        };
+    </script>
+</body>
+</html>
